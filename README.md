@@ -48,3 +48,12 @@ npm run build
 - The English copy is a draft. Set `JOINUS_EN_APPROVED` in `src/lib/config.ts` to `true` once it is
   approved; `/en` then goes live, with hreflang links between the two.
 - `src/components/joinus.css` is global and imported once, by the root layout.
+
+## Docker
+
+```bash
+docker build -t expert-joinus .
+docker run --rm -p 3000:3000 expert-joinus
+```
+
+The image runs Next's standalone server as user `nextjs` (uid 1001) on port 3000.
