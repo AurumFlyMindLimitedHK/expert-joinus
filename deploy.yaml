@@ -1,0 +1,80 @@
+# FlyMind join-us site (PROD, DigitalOcean) — serves joinus.flymind.ai.
+# The app picks the origin from the request's Host header (src/proxy.ts), and ingress.yml sends
+# only joinus.flymind.ai here. The image is CI-templated by .github/workflows/deployment.yaml
+# (deploy_digitalocean, main only).
+# No ConfigMap: both origins are prerendered, so the pod needs no environment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: joinus-fe
+  namespace: joinus
+  labels:
+    app: joinus-fe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: joinus-fe
+  template:
+    metadata:
+      labels:
+        app: joinus-fe
+    spec:
+      containers:
+        - name: joinus-fe
+          image: ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+          ports:
+            - containerPort: 3000
+          # Both probes request the page itself with its public Host, so they check the path a
+          # visitor takes (proxy → prerendered page) without a route of their own.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+              httpHeaders:
+                - name: Host
+                  value: joinus.flymind.ai
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+              httpHeaders:
+                - name: Host
+                  value: joinus.flymind.ai
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # Measured on the image (2026-12-17): ~100 MiB steady, 128 MiB peak while optimizing every
+          # image size cold, 8 at a time. The limit leaves 3x that; CPU bursts only for those images.
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '384Mi'
+              cpu: '500m'
+      imagePullSecrets:
+        - name: cfe-k8s
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: joinus-fe-service
+  namespace: joinus
+  labels:
+    app: joinus-fe-service
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 3000
+  selector:
+    app: joinus-fe

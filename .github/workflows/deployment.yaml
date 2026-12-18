@@ -1,0 +1,251 @@
+name: CI/CD Workflow
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+# Serialize runs per branch, as in frontend-admin: two merges landing within seconds otherwise race
+# on the same Deployment, and whichever applies its image last wins. Queuing (cancel-in-progress:
+# false) lets each run finish and the newest one apply last.
+concurrency:
+  group: deploy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# The workflow token only reads the repo; deploys authenticate with the cloud secrets.
+permissions:
+  contents: read
+
+env:
+  # Fixed here, not a secret: a value copied from another repo's secrets could otherwise push over
+  # that app's image. The same name in both registries.
+  IMAGE_NAME: expert-joinus
+
+jobs:
+  # Step 1: lint, types, tests and a production build, on every pull request and push.
+  checks:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  # Step 2: build and push the DigitalOcean image (pushes to main only).
+  build_and_push_digitalocean:
+    runs-on: ubuntu-24.04
+    needs: checks
+    if: github.event_name == 'push'
+    outputs:
+      IMAGE_TAG: ${{ steps.set_tag.outputs.IMAGE_TAG }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to DigitalOcean Container Registry
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_ACCESS_TOKEN: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+          DOCKER_REGISTRY: ${{ secrets.DOCKER_REGISTRY }}
+        run: |
+          if [ -z "$DOCKER_USERNAME" ] || [ -z "$DOCKER_ACCESS_TOKEN" ] || [ -z "$DOCKER_REGISTRY" ]; then
+            echo "❌ DOCKER_USERNAME / DOCKER_ACCESS_TOKEN / DOCKER_REGISTRY are empty or not set"
+            exit 1
+          fi
+          echo "$DOCKER_ACCESS_TOKEN" | docker login --username "$DOCKER_USERNAME" --password-stdin "$DOCKER_REGISTRY"
+
+      - name: Set image tag
+        id: set_tag
+        run: |
+          # Date + run number (monotonic, so every push rolls out a fresh tag) + short SHA (the
+          # running image traces back to its commit).
+          IMAGE_TAG="$(date +%Y.%m.%d)-${{ github.run_number }}-${GITHUB_SHA::7}"
+          echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+          echo "🌊 DigitalOcean tag: $IMAGE_TAG"
+
+      - name: Build and push image
+        env:
+          DOCKER_REGISTRY: ${{ secrets.DOCKER_REGISTRY }}
+          IMAGE_TAG: ${{ steps.set_tag.outputs.IMAGE_TAG }}
+        run: |
+          docker build --no-cache -t "$DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG" -f Dockerfile .
+          docker push "$DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG"
+
+  # Step 3: build and push the Selectel image (parallel with DigitalOcean).
+  build_and_push_selectel:
+    runs-on: ubuntu-24.04
+    needs: checks
+    if: github.event_name == 'push'
+    outputs:
+      IMAGE_TAG: ${{ steps.set_tag.outputs.IMAGE_TAG }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Selectel Container Registry
+        env:
+          SELECTEL_REGISTRY_USERNAME: ${{ secrets.SELECTEL_REGISTRY_USERNAME }}
+          SELECTEL_REGISTRY_PASSWORD: ${{ secrets.SELECTEL_REGISTRY_PASSWORD }}
+          SELECTEL_DOCKER_REGISTRY: ${{ secrets.SELECTEL_DOCKER_REGISTRY }}
+        run: |
+          if [ -z "$SELECTEL_REGISTRY_USERNAME" ] || [ -z "$SELECTEL_REGISTRY_PASSWORD" ] || [ -z "$SELECTEL_DOCKER_REGISTRY" ]; then
+            echo "❌ SELECTEL_REGISTRY_USERNAME / SELECTEL_REGISTRY_PASSWORD / SELECTEL_DOCKER_REGISTRY are empty or not set"
+            exit 1
+          fi
+          echo "$SELECTEL_REGISTRY_PASSWORD" | docker login --username "$SELECTEL_REGISTRY_USERNAME" --password-stdin cr.selcloud.ru
+
+      - name: Set image tag
+        id: set_tag
+        run: |
+          IMAGE_TAG="$(date +%Y.%m.%d)-${{ github.run_number }}-${GITHUB_SHA::7}"
+          echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+          echo "🇷🇺 Selectel tag: $IMAGE_TAG"
+
+      - name: Build and push image
+        env:
+          SELECTEL_DOCKER_REGISTRY: ${{ secrets.SELECTEL_DOCKER_REGISTRY }}
+          IMAGE_TAG: ${{ steps.set_tag.outputs.IMAGE_TAG }}
+        run: |
+          docker build --no-cache -t "$SELECTEL_DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG" -f Dockerfile .
+          docker push "$SELECTEL_DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG"
+
+  # Step 4: deploy to DigitalOcean (joinus.flymind.ai). Each cloud deploys on its own, so one failing
+  # never blocks the other. The repo is public and so are these logs: no `-o wide`, no describe.
+  deploy_digitalocean:
+    runs-on: ubuntu-24.04
+    needs: build_and_push_digitalocean
+    env:
+      IMAGE_TAG: ${{ needs.build_and_push_digitalocean.outputs.IMAGE_TAG }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install and authenticate doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Configure kubectl for DigitalOcean
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_B64" | base64 --decode > ~/.kube/config
+
+      - name: Set the image in deploy.yaml
+        env:
+          DOCKER_REGISTRY: ${{ secrets.DOCKER_REGISTRY }}
+        run: |
+          if [ -z "$IMAGE_TAG" ]; then
+            echo "❌ Empty image tag from build_and_push_digitalocean — refusing to apply an untagged image"
+            exit 1
+          fi
+
+          # The ${...} in the patterns are the manifest's literal placeholders, not shell variables.
+          # shellcheck disable=SC2016
+          sed -i \
+            -e 's|${DOCKER_REGISTRY}|'"$DOCKER_REGISTRY"'|g' \
+            -e 's|${IMAGE_NAME}|'"$IMAGE_NAME"'|g' \
+            -e 's|${IMAGE_TAG}|'"$IMAGE_TAG"'|g' \
+            deploy.yaml
+
+      - name: Apply manifests
+        run: |
+          kubectl apply -f namespace.yaml
+          kubectl apply -f deploy.yaml
+          kubectl apply -f ingress.yml
+
+      - name: Verify rollout
+        run: |
+          # `if <cmd>` rather than `$?`: steps run under `bash -e`.
+          if kubectl rollout status deployment/joinus-fe --namespace=joinus --timeout=300s; then
+            echo "✅ Rolled out on DigitalOcean (joinus.flymind.ai)"
+            kubectl get pods --namespace=joinus -l app=joinus-fe
+          else
+            echo "❌ Rollout failed on DigitalOcean"
+            kubectl get pods --namespace=joinus -l app=joinus-fe
+            kubectl get events --namespace=joinus --sort-by=.lastTimestamp | tail -n 20
+            kubectl logs deployment/joinus-fe --namespace=joinus --tail=50 || true
+            exit 1
+          fi
+
+  # Step 5: deploy to Selectel (joinus.flymind.ru).
+  deploy_selectel:
+    runs-on: ubuntu-24.04
+    needs: build_and_push_selectel
+    env:
+      IMAGE_TAG: ${{ needs.build_and_push_selectel.outputs.IMAGE_TAG }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure kubectl for Selectel
+        env:
+          SELECTEL_KUBECONFIG_B64: ${{ secrets.SELECTEL_KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$SELECTEL_KUBECONFIG_B64" | base64 --decode > ~/.kube/config
+
+      - name: Set the image in deploy-selectel.yaml
+        env:
+          SELECTEL_DOCKER_REGISTRY: ${{ secrets.SELECTEL_DOCKER_REGISTRY }}
+        run: |
+          if [ -z "$IMAGE_TAG" ]; then
+            echo "❌ Empty image tag from build_and_push_selectel — refusing to apply an untagged image"
+            exit 1
+          fi
+
+          # The ${...} in the patterns are the manifest's literal placeholders, not shell variables.
+          # shellcheck disable=SC2016
+          sed -i \
+            -e 's|${SELECTEL_DOCKER_REGISTRY}|'"$SELECTEL_DOCKER_REGISTRY"'|g' \
+            -e 's|${IMAGE_NAME}|'"$IMAGE_NAME"'|g' \
+            -e 's|${IMAGE_TAG}|'"$IMAGE_TAG"'|g' \
+            deploy-selectel.yaml
+
+      - name: Apply manifests
+        run: |
+          kubectl apply -f namespace.yaml
+          kubectl apply -f deploy-selectel.yaml
+          kubectl apply -f ingress-selectel.yml
+
+      - name: Verify rollout
+        run: |
+          # `if <cmd>` rather than `$?`: steps run under `bash -e`.
+          if kubectl rollout status deployment/joinus-fe --namespace=joinus --timeout=600s; then
+            echo "✅ Rolled out on Selectel (joinus.flymind.ru)"
+            kubectl get pods --namespace=joinus -l app=joinus-fe
+          else
+            echo "❌ Rollout failed on Selectel"
+            kubectl get pods --namespace=joinus -l app=joinus-fe
+            kubectl get events --namespace=joinus --sort-by=.lastTimestamp | tail -n 20
+            kubectl logs deployment/joinus-fe --namespace=joinus --tail=50 || true
+            exit 1
+          fi

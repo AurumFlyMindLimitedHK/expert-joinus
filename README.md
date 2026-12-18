@@ -28,6 +28,8 @@ npm test
 npm run build
 ```
 
+CI runs the same four on every pull request and push (`.github/workflows/deployment.yaml`).
+
 ## How it works
 
 | Path | What |
@@ -57,3 +59,8 @@ docker run --rm -p 3000:3000 expert-joinus
 ```
 
 The image runs Next's standalone server as user `nextjs` (uid 1001) on port 3000.
+
+## Deployment
+
+A push to `main` deploys to DigitalOcean (joinus.flymind.ai) and Selectel (joinus.flymind.ru). See
+[DEPLOYMENT.md](DEPLOYMENT.md).

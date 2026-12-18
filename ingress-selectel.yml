@@ -1,0 +1,32 @@
+# Selectel join-us ingress (PROD) — joinus.flymind.ru → joinus-fe-service (deploy-selectel.yaml).
+#
+# TLS comes from the cluster-wide letsencrypt-prod ClusterIssuer, as for the other FlyMind .ru
+# hosts; http01 validates once joinus.flymind.ru resolves to the Selectel ingress.
+#
+# ⚠️ Keep only the cluster-issuer annotation. The namespaced letsencrypt-nginx Issuer serves the
+# DigitalOcean .ai hosts, and an Ingress carrying both annotations makes cert-manager's ingress-shim
+# refuse to sync.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-joinus-fe
+  namespace: joinus
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: joinus.flymind.ru
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: joinus-fe-service
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - joinus.flymind.ru
+      secretName: letsencrypt-nginx-joinus-fe-prod-ru
