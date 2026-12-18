@@ -1,0 +1,253 @@
+{
+  "meta": {
+    "title": "Flymind: an invitation for specialists",
+    "description": "Flymind Expert: an app for specialists who help children with developmental differences. We are inviting founding experts: families are looking for specialists, and you can start for free.",
+    "ogTitle": "Families are looking for specialists. We need you",
+    "ogDescription": "Flymind Expert is inviting founding experts. You can start for free."
+  },
+  "brand": {
+    "name": "Flymind",
+    "product": "Expert"
+  },
+  "cta": {
+    "join": "I want to join",
+    "seeApp": "See the app"
+  },
+  "hero": {
+    "pill": "Inviting founding experts",
+    "title": "Families are looking for specialists. We need you",
+    "lead": "Flymind is an app for families of children with autism and other developmental differences. Every day, parents ask in our app who they should turn to, and we connect them with you and your center.",
+    "facts": {
+      "worldwide": "Families from all over the world",
+      "shortIntro": "A short online introduction",
+      "free": "You can start for free",
+      "anyCountry": "Specialists from any country"
+    },
+    "fanLabel": "Flymind Expert app screens",
+    "phones": {
+      "left": "Child profile: where you left off",
+      "center": "The “Today” screen: the day’s sessions and decisions",
+      "right": "Session summary: a letter to the family and a note"
+    }
+  },
+  "about": {
+    "title": "What Flymind is",
+    "lead": "Flymind brings together parents and the specialists who help children with developmental differences. Families have their own app, specialists have theirs, and everyone works around the same child. We are growing and building new things together with specialists.",
+    "tiles": {
+      "parents": {
+        "title": "An app for parents",
+        "text": "Visual schedules, cards, games and an observation diary. Already on the App Store and Google Play."
+      },
+      "chat": {
+        "title": "FlyAI chat",
+        "text": "Parents describe what is happening with their child and ask what to do next. Often they need a specialist."
+      },
+      "expert": {
+        "title": "Flymind Expert",
+        "text": "An update for specialists and a CRM for practices and centers. We are building it together with you."
+      }
+    }
+  },
+  "why": {
+    "title": "Why we need specialists",
+    "lead": "We have more families who need help than specialists. We want every family to have someone to turn to at the right moment.",
+    "chatLabel": "FlyAI chat in the parents’ app: a parent asks who to turn to, and FlyAI suggests cards and suitable specialists",
+    "chatNote": "FlyAI chat in the parents’ app. A sample conversation, names are fictional",
+    "steps": {
+      "parent": {
+        "who": "Parent",
+        "title": "Writes in the chat",
+        "text": "In their own words: what is happening, how old the child is, where they live."
+      },
+      "flyai": {
+        "who": "FlyAI",
+        "title": "Clarifies the request",
+        "text": "Asks about age, city, format and what they have already tried. It does not diagnose or treat."
+      },
+      "match": {
+        "who": "Recommendation",
+        "title": "Suggests specialists",
+        "text": "By profile, city and way of working. The choice stays with the family."
+      },
+      "you": {
+        "who": "You",
+        "title": "Receive a request",
+        "text": "Accept it or suggest another time. Sessions, homework and reports then live in your Flymind Expert workspace."
+      }
+    }
+  },
+  "who": {
+    "title": "Who we are looking for",
+    "lead": "Not only ABA. Parents come with different needs, and different specialists are needed.",
+    "tiles": {
+      "aba": {
+        "title": "ABA therapists and behavior analysts",
+        "text": "Case supervisors, supervisors, therapists."
+      },
+      "speech": {
+        "title": "Speech therapists and special education teachers",
+        "text": "Getting speech started, alternative communication, school readiness."
+      },
+      "psych": {
+        "title": "Psychologists and neuropsychologists",
+        "text": "Work with the child and support for parents."
+      },
+      "centers": {
+        "title": "Practices and centers",
+        "text": "Private practice or a team: every specialist has their own workspace, and the center sees the whole picture."
+      }
+    }
+  },
+  "screens": {
+    "title": "Flymind Expert from the inside",
+    "lead": "Six screens of the app for specialists. Scroll sideways.",
+    "prev": "Previous",
+    "next": "Next",
+    "railLabel": "App screens",
+    "tagAi": "AI feature",
+    "tagWork": "Center workflow",
+    "items": {
+      "today": {
+        "title": "Your whole day on one screen",
+        "text": "Sessions, new requests and decisions waiting for you."
+      },
+      "client": {
+        "title": "Where you left off",
+        "text": "The last session, progress at home and what comes next — in the child’s profile."
+      },
+      "voice": {
+        "title": "Session summary by voice",
+        "text": "Talk for a minute and get a note for yourself and a letter to the family. You check everything before it is sent."
+      },
+      "twin": {
+        "title": "A digital twin answers families",
+        "text": "It takes on common questions between sessions and passes the difficult ones to you."
+      },
+      "studio": {
+        "title": "Materials for children",
+        "text": "Visual schedules, stories, cards and tokens. Assign them to the right family."
+      },
+      "booking": {
+        "title": "Booking and payment",
+        "text": "Families book on their own, and payment arrives after the session."
+      }
+    },
+    "familyTitle": "The family is already on Flymind",
+    "familyText": "Parents see your assignments and materials in their app, note in the diary what worked at home, and receive your reports. For you, everything comes together in the child’s profile.",
+    "note": "Screens from the new Flymind Expert app that we are launching now. Names and photos are fictional. Details are still changing, and founding experts influence what they become."
+  },
+  "org": {
+    "pill": "Beta · on desktop",
+    "title": "Flymind for organizations",
+    "lead": "Teams get a web workspace: a shared schedule, clients and subscriptions, branches. Families keep using the app they already know.",
+    "tabs": {
+      "calendar": {
+        "label": "Calendar",
+        "caption": "The center’s whole week by specialist or by room. See who is free, where there is a cancellation and what is next.",
+        "alt": "The center’s weekly schedule by specialist"
+      },
+      "clients": {
+        "label": "Clients",
+        "caption": "All of the center’s clients in one table: branch, lead specialist, subscription or funding, next session and documents.",
+        "alt": "The center’s client list with branch, lead specialist, payment and next session"
+      },
+      "branches": {
+        "label": "Branches",
+        "caption": "Each branch has its own specialists, rooms and schedule. The owner sees the workload and revenue of each one.",
+        "alt": "Branch report: sessions, workload, rooms, cancellations"
+      }
+    },
+    "note": "Screens from the current web workspace design. Names are fictional."
+  },
+  "founders": {
+    "title": "Founding experts",
+    "lead": "The first specialists on the platform are not testers but co-authors. We are listening to you now and will keep listening.",
+    "give": {
+      "title": "What you get",
+      "items": {
+        "profile": "A profile on the platform that FlyAI shows to parents with a matching request",
+        "crm": "A workspace and CRM: clients, schedule, sessions, materials and reports to families",
+        "early": "Early access to new features and a direct chat with the team",
+        "terms": "Special founder terms on advanced plans"
+      }
+    },
+    "ask": {
+      "title": "What matters to us",
+      "items": {
+        "families": "That you work in the app with the families who come through recommendations. You can invite your own clients whenever you like",
+        "feedback": "That you tell us what gets in the way and what is missing: in the chat or on a short call",
+        "care": "That you treat families with care, just as we do"
+      }
+    }
+  },
+  "join": {
+    "title": "How to join",
+    "steps": {
+      "intro": {
+        "when": "Step 1",
+        "title": "Introduction",
+        "text": "A short online meeting where we show you our app and talk about how you work."
+      },
+      "profile": {
+        "when": "Step 2",
+        "title": "Profile and workspace",
+        "text": "We help you fill in your profile, set up appointments and move your clients over."
+      },
+      "families": {
+        "when": "Step 3",
+        "title": "First families",
+        "text": "Parents you can help will see you in recommendations and write to you."
+      },
+      "together": {
+        "when": "Next",
+        "title": "Growing together",
+        "text": "Your feedback goes into our work. You see new features first."
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": {
+      "price": {
+        "q": "How much does it cost?",
+        "a": "You can start for free. Founding experts get special terms, and we will tell you about them at the meeting."
+      },
+      "ownClients": {
+        "q": "Do I need to bring my own clients?",
+        "a": "No. Right now it matters more to us that there are more specialists on the platform: parents are already looking for help in our chat. If you want to work with the families you already see in Flymind, invite them when you are ready. This is especially convenient for centers: all the work with families comes together in one place."
+      },
+      "howMany": {
+        "q": "How many families will come through recommendations?",
+        "a": "It depends on your profile, your city and the requests parents come with. We try to make every recommendation accurate: that way the family finds its specialist sooner, and you find your clients."
+      },
+      "notAba": {
+        "q": "I’m not an ABA specialist. Is this for me?",
+        "a": "Yes. We need speech therapists, special education teachers, psychologists, neuropsychologists and other specialists who work with children with developmental differences."
+      },
+      "haveCrm": {
+        "q": "We already have a CRM or spreadsheets",
+        "a": "Flymind helps where a CRM does not: between sessions. Homework, the parents’ diary, reports and staying in touch with the family. You can start with a few families and see whether it suits you."
+      },
+      "data": {
+        "q": "What about families’ data?",
+        "a": "A family joins on its own, by the specialist’s invitation, and sees only its own child. The specialist’s private notes are not visible to the family. We will send you the detailed terms of data storage and processing in writing."
+      },
+      "otherCountry": {
+        "q": "We are from another country. Is this for us?",
+        "a": "Yes, geography does not matter. The app has built-in translation, so a specialist and a family can communicate in different languages. We hold introductions online and will be glad to welcome specialists from any country."
+      }
+    }
+  },
+  "reply": {
+    "title": "To join, write to us",
+    "lead": "On Telegram or WhatsApp. We will arrange a short meeting: show you the app and answer your questions.",
+    "readyText": "Ready-made message: “{message}”",
+    "message": "Hello! I have looked at Flymind Expert. Shall we have a call?",
+    "telegram": "Write on Telegram",
+    "whatsapp": "Write on WhatsApp",
+    "or": "Or simply reply to the message the link came in."
+  },
+  "footer": {
+    "text": "Flymind · apps for families and specialists who help children with developmental differences. Flymind is a working tool, not a medical service, and does not replace a doctor or a specialist."
+  }
+}
