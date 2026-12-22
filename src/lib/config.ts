@@ -19,6 +19,12 @@ export const JOINUS_ORIGINS = {
   ru: "https://joinus.flymind.ru",
 } as const;
 
+/** The FlyMind API that counts each origin's visits (VisitCounter); next.config.ts allows both. */
+export const JOINUS_API = {
+  ai: "https://api.flymind.ai",
+  ru: "https://api.flymind.ru",
+} as const;
+
 /**
  * The English copy (src/messages/en.json) is a draft until the founder approves it. While false,
  * the English page is not built and /en redirects to the Russian page. Flip to true once approved.

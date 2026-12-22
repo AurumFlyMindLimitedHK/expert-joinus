@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { JoinusPage } from "@/components/JoinusPage";
+import { VisitCounter } from "@/components/VisitCounter";
 import { joinusTranslator } from "@/components/i18n";
 import { DEFAULT_LOCALE, JOINUS_EN_APPROVED, JOINUS_ORIGINS, LOCALES } from "@/lib/config";
 import { isJoinusSite } from "@/lib/routing";
@@ -53,5 +54,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function JoinusRoute({ params }: Props) {
   const { site, locale } = await params;
   if (!isJoinusSite(site) || !hasLocale(LOCALES, locale)) notFound();
-  return <JoinusPage locale={locale} />;
+  return (
+    <>
+      <JoinusPage locale={locale} />
+      <VisitCounter site={site} />
+    </>
+  );
 }
