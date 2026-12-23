@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
+import { JOINUS_API } from "./src/lib/config";
 
 /**
  * Baseline security headers applied to every route.
  *
  * `script-src` needs `'unsafe-inline'`: Next's App Router injects inline bootstrap/flight scripts
  * and the root layout runs a small pre-paint script, and none of them carries a nonce. The
- * Turbopack dev runtime also needs `'unsafe-eval'`. The page calls no API, so `connect-src` stays
- * on the site's own origin.
+ * Turbopack dev runtime also needs `'unsafe-eval'`. `connect-src` allows the FlyMind APIs, which
+ * count the site's visits.
  *
  * TODO(CSP): tighten `script-src` with per-request nonces once the site adopts a nonce strategy,
  * and drop `'unsafe-inline'` from scripts.
@@ -17,7 +18,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
-  "connect-src 'self'",
+  `connect-src 'self' ${Object.values(JOINUS_API).join(" ")}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
